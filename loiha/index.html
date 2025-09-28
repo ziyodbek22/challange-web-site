@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Challange Yakuni</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: url('https://www.vectorstock.com/royalty-free-vector/circuit-technology-background-with-hi-tech-digital-vector-36737811') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      z-index: 1;
+    }
+    .container {
+      position: relative;
+      z-index: 2;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 30px 25px;
+      max-width: 450px;
+      width: 90%;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    h1 {
+      text-align: center;
+      color: #222;
+      margin-bottom: 25px;
+    }
+    .option {
+      margin: 15px 0;
+      padding: 12px 15px;
+      border-radius: 8px;
+      background-color: #f5f5f5;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      display: flex;
+      align-items: center;
+    }
+    .option:hover {
+      background-color: #e0e0e0;
+      transform: scale(1.02);
+    }
+    .option input[type="radio"] {
+      margin-right: 12px;
+      transform: scale(1.2);
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background-color: #0066cc;
+      color: white;
+      font-size: 17px;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      margin-top: 25px;
+      transition: background-color 0.3s;
+    }
+    .btn:hover {
+      background-color: #004999;
+    }
+    .btn:disabled {
+      background-color: #999;
+      cursor: not-allowed;
+    }
+    .result {
+      margin-top: 30px;
+    }
+    .bar-container {
+      background-color: #ddd;
+      border-radius: 20px;
+      overflow: hidden;
+      height: 22px;
+      margin-bottom: 15px;
+    }
+    .bar {
+      height: 100%;
+      background-color: #0066cc;
+      width: 0%;
+      transition: width 0.6s ease;
+    }
+    .result p {
+      margin-bottom: 6px;
+      font-weight: 500;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="overlay"></div>
+
+  <div class="container">
+    <h1>Challenge Ovoz Berish</h1>
+
+    <form id="voteForm">
+      <label class="option">
+        <input type="radio" name="candidate" value="Namozov Elyorbek" required>
+        Namozov Elyorbek
+      </label>
+      <label class="option">
+        <input type="radio" name="candidate" value="Isayev Ziyodbek + Jumagulov B">
+        Isayev Ziyodbek Jumagulov B
+      </label>
+
+      <button class="btn" type="submit">Ovoz berish</button>
+    </form>
+
+    <div class="result" id="results" style="display: none;">
+      <h2>Natijalar:</h2>
+      <div id="resultsContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('voteForm');
+    const results = document.getElementById('results');
+    const resultsContainer = document.getElementById('resultsContainer');
+
+    const candidates = ['Namozov Elyorbek', 'Isayev Ziyodbek + Jumagulov B'];
+
+    let votes = JSON.parse(localStorage.getItem('votes')) || {
+      'Namozov Elyorbek': 0,
+      'Isayev Ziyodbek + Jumagulov B': 0
+    };
+
+    const hasVoted = localStorage.getItem('hasVoted');
+
+    if (hasVoted) {
+      form.style.display = 'none';
+      showResults();
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const selected = document.querySelector('input[name="candidate"]:checked').value;
+      votes[selected]++;
+      localStorage.setItem('votes', JSON.stringify(votes));
+      localStorage.setItem('hasVoted', 'true');
+      form.style.display = 'none';
+      showResults();
+    });
+
+    function showResults() {
+      results.style.display = 'block';
+      resultsContainer.innerHTML = '';
+
+      let total = candidates.reduce((sum, c) => sum + votes[c], 0);
+
+      candidates.forEach(candidate => {
+        const percent = total > 0 ? Math.round((votes[candidate] / total) * 100) : 0;
+        resultsContainer.innerHTML += `
+          <p>${candidate}: ${votes[candidate]} ta ovoz (${percent}%)</p>
+          <div class="bar-container">
+            <div class="bar" style="width: ${percent}%"></div>
+          </div>
+        `;
+      });
+    }
+  </script>
+
+</body>
+</html>
